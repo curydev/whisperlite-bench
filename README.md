@@ -79,7 +79,8 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 손해 배율은 추천한 조합의 실제 RTF를 최적 조합의 RTF로 나눈 값입니다.
 - **짧은 측정의 정확도:** 짧은 측정은 빠르기 순서를 잘 맞힙니다(순위 상관 0.98). 다만 RTF를 평균 9% 빠르게 잡습니다.
 - **틀린 추천의 원인:** 대부분 faster-whisper small FP32 하나 때문입니다. 짧은 측정에서는 0.37~0.43인데, 전체 측정은 두 번 모두 0.55~0.57이었습니다.
-- **다른 기기:** 아직 맥에서만 검증했습니다. 다른 기기는 50문장 짧은 측정이 들어오면 검증합니다.
+- **i5-10210U Docker:** 같은 방법으로 검증했습니다(tiny~small 15개 조합, 조건 88가지, 4스레드, Docker Desktop 4.101 메모리 4GB). 일치 68.2%, 조건 위반 0가지, 평균 손해 1.07배, 최대 손해 1.91배입니다. RTF 순위 상관은 0.996입니다. 틀린 26가지 중 20가지는 tiny에서 faster FP32(0.122)와 whisper.cpp Q8_0(0.118)처럼 속도 차이가 3%뿐인 경우입니다. 나머지는 짧은 측정이 faster-whisper small INT8의 메모리를 1,265MB로 잡아 전체 측정(810MB)보다 56% 크게 본 탓입니다. 그래서 메모리 한도 조건에서 이 조합을 빼고 더 느린 조합을 골랐습니다. 짧은 측정의 메모리는 faster-whisper와 openai/whisper에서 전체 측정보다 25~74% 컸고, whisper.cpp는 같았습니다. Docker 이미지가 패키지 버전을 고정하지 않아 전체 측정 때와 버전이 다를 수 있습니다. 결과: [results/recommend_check_DESKTOP-0111OH2_docker.csv](results/recommend_check_DESKTOP-0111OH2_docker.csv)
+- **다른 기기:** 5700X3D 등 나머지 기기는 50문장 짧은 측정이 들어오면 검증합니다.
 
 **⑥ Docker와 직접 실행의 차이.** 같은 PC에서 Docker가 직접 실행보다 얼마나 느린지는 플랫폼에 따라 크게 다릅니다.
 - **맥:** Docker가 1.9~4.9배 느립니다(중앙값 2.8배). Colima VM 안에서 돌고, whisper.cpp는 macOS의 Accelerate 가속을 쓰지 못합니다.
@@ -111,7 +112,7 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 - [x] 단위 테스트 (Whisper 없이 가짜 실행기로 파이프라인 검증), GitHub Actions
 - [x] 세 실행기를 실제 모델로 실행해 확인 (맥, Windows, WSL2, Docker)
 - [x] 테스트셋 전체(457문장)로 기기 4대 측정, 같은 PC에서 Docker와 직접 실행 비교 (맥, 5700X3D)
-- [x] 추천 검증 (맥 Docker)
+- [x] 추천 검증 (맥 Docker, i5-10210U Docker)
 - [ ] whisper.cpp 버전을 Dockerfile에 고정 (지금은 `master`)
 - [ ] 다른 기기의 추천 검증 (50문장 짧은 측정 필요)
 - [ ] `docs/repo-analysis.md` 작성 (실행기 담당)
