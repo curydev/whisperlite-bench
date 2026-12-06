@@ -32,8 +32,13 @@ def fits_in_memory(configs, bench_rows, available_mb, margin=1.2):
     return [c for c in configs if est.get(c.key, 0) * margin <= available_mb]
 
 
-def recommend(bench_rows, quick_rows, max_cer, max_rtf=None, available_mb=None):
-    """Returns (best Candidate or None, all candidates sorted by RTF)."""
+def recommend(bench_rows, quick_rows, max_cer, max_rtf=None, available_mb=None, rtf_margin=0.0):
+    """Returns (best Candidate or None, all candidates sorted by RTF).
+
+    rtf_margin: a short run comes out faster than a full one (about 9% on the
+    MacBook Air check), so the quick RTF is raised by this share before it is
+    compared with max_rtf. Candidate.rtf keeps the measured value.
+    """
     cer_by_key = {_key(r): float(r["cer"]) for r in bench_rows if _ok(r) and r.get("cer")}
     candidates = []
     for r in quick_rows:
@@ -45,8 +50,9 @@ def recommend(bench_rows, quick_rows, max_cer, max_rtf=None, available_mb=None):
         c = Candidate(key, float(r["rtf"]), cer_by_key[key], float(r["peak_ram_mb"]))
         if c.cer > max_cer:
             c.rejected.append(f"CER {c.cer:.3f} > {max_cer}")
-        if max_rtf is not None and c.rtf > max_rtf:
-            c.rejected.append(f"RTF {c.rtf:.3f} > {max_rtf}")
+        if max_rtf is not None and c.rtf * (1 + rtf_margin) > max_rtf:
+            margin = f" (+{rtf_margin:.0%} 여유)" if rtf_margin else ""
+            c.rejected.append(f"RTF {c.rtf:.3f}{margin} > {max_rtf}")
         if available_mb is not None and c.peak_ram_mb > available_mb:
             c.rejected.append(f"RAM {c.peak_ram_mb:.0f}MB > {available_mb:.0f}MB")
         candidates.append(c)

@@ -191,6 +191,40 @@ whisperlite plot results/reference.csv --out results/rtf_cer.png
 
 결과 CSV 형식은 [results/README.md](results/README.md)를 보세요.
 
+### 웹 화면으로 추천 받기 (`whisperlite gui`)
+
+명령어 대신 화면에서 조건을 고르고, 이 PC에서 짧게 측정해 설정을 추천받습니다. 정확도(CER)는 팀이 457문장으로 잰 값을 쓰고, 속도와 메모리만 이 PC에서 음성 50개로 잽니다. 추가로 설치할 패키지는 없습니다.
+
+1. 위의 **B. 직접 실행**처럼 설치합니다. 이미 설치했다면 새 코드를 받은 뒤 `pip install -e .`를 한 번 다시 실행합니다.
+2. 실행기를 확인합니다. 빠진 것이 있으면 `실패`로 나옵니다.
+
+```bash
+whisperlite doctor
+```
+
+3. 화면을 엽니다. 브라우저가 자동으로 열립니다.
+
+```bash
+whisperlite gui
+```
+
+4. 샘플 음성이 없으면 화면의 **샘플 음성 받기**를 누릅니다(인터넷, `datasets` 패키지, ffmpeg 필요). 명령으로 받아도 됩니다.
+
+```bash
+whisperlite prepare-data --out data/pilot --limit 50 --stride 9
+```
+
+5. 정확도와 속도 슬라이더를 고르고 **측정 시작**을 누릅니다. 음성 3개로 시험 측정을 한 뒤 후보마다 음성 50개를 잽니다.
+
+- **Windows:** whisper.cpp를 PATH에 두지 않았다면 실행 전에 경로를 지정합니다. 예: PowerShell에서 `$env:WHISPER_CPP_BIN="C:\whisper.cpp\build\bin\Release\whisper-cli.exe"`
+- **CER 기준표:** CPU 계열을 보고 자동으로 고릅니다(ARM은 `bench_macbookair-m3.csv`, x86은 `bench_amd-5700x3d-desktop.csv`). 바꾸려면 `--reference <CSV>`를 씁니다.
+- **결과 파일:** `results/quick_<PC>_gui.csv`(Docker는 `quick_<PC>_docker_gui.csv`)에 쌓이고, 다음 측정에서 다시 쓰입니다. PC가 바쁠 때 잰 값은 실제보다 느리게 남으니, 그럴 때는 이 파일과 `_hyps` 폴더를 지우고 다시 재세요.
+- **Docker:** 컨테이너 안에서는 `--host 0.0.0.0`으로 띄우고 포트를 이 PC에만 엽니다. 브라우저에서 `http://127.0.0.1:8765/`를 엽니다. macOS·Windows의 Docker는 VM 때문에 직접 실행보다 느리게 잽니다.
+
+```bash
+docker run --rm -p 127.0.0.1:8765:8765 -e WHISPERLITE_HOST="$(hostname -s)" -v "$PWD/data:/app/data" -v "$PWD/results:/app/results" -v whisperlite-cache:/cache whisperlite gui --host 0.0.0.0 --port 8765 --no-browser
+```
+
 ## 저장소 구조
 
 ```text
@@ -201,6 +235,9 @@ whisperlite plot results/reference.csv --out results/rtf_cer.png
 │   ├── worker.py         조합 하나를 별도 프로세스에서 실행
 │   ├── measure.py        RTF·CER·최대 메모리 측정
 │   ├── recommend.py      추천 로직
+│   ├── doctor.py         실행기 설치·버전·디스크·메모리 점검
+│   ├── app.py            웹 화면의 측정·추천 흐름
+│   ├── gui.py, gui.html  `whisperlite gui` 웹 화면
 │   ├── sysinfo.py        CPU·RAM·Docker 메모리 제한
 │   ├── textnorm.py       CER 정규화
 │   └── runners/          실행기별 어댑터 (openai, faster, whispercpp)
