@@ -20,7 +20,13 @@ if __name__ == "__main__":
     cli = home / "whisper-cpp" / "whisper-cli.exe"
     if cli.is_file():
         os.environ.setdefault("WHISPER_CPP_BIN", str(cli))
+    # PYTHONUTF8 reaches only the worker processes; this process already chose
+    # the code page for redirected output (cp1252 on English Windows cannot
+    # print the Korean messages), so switch its own streams to UTF-8 too.
     os.environ.setdefault("PYTHONUTF8", "1")
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
     from whisperlite.cli import main
 
