@@ -19,7 +19,15 @@ def write_progress(path, done, total, audio_done) -> None:
     tmp = f"{path}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"done": done, "total": total, "audio_done": audio_done}, f)
-    os.replace(tmp, path)
+    # On Windows the rename fails while the parent has the file open to read
+    # it. Progress is only for the screen, so retry briefly, then skip this
+    # update rather than fail the measurement; the next file writes it again.
+    for attempt in range(5):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            time.sleep(0.01 * (attempt + 1))
 
 
 def run(job: dict) -> dict:

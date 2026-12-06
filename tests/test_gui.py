@@ -21,6 +21,33 @@ def test_measure_reports_progress_and_limit(manifest, monkeypatch):
     assert seen and seen[-1] == (1, 1, 2.0)
 
 
+def test_write_progress_survives_locked_file(tmp_path, monkeypatch):
+    # Windows refuses the rename while the parent reads the file: retry, then skip
+    from whisperlite import worker
+
+    path = tmp_path / "progress.json"
+    calls = []
+
+    def locked(src, dst):
+        calls.append(dst)
+        if len(calls) < 3:
+            raise PermissionError(5, "Access is denied")
+        real_replace(src, dst)
+
+    real_replace = worker.os.replace
+    monkeypatch.setattr(worker.os, "replace", locked)
+    monkeypatch.setattr(worker.time, "sleep", lambda s: None)
+    worker.write_progress(path, 1, 2, 3.0)
+    assert json.loads(path.read_text()) == {"done": 1, "total": 2, "audio_done": 3.0}
+
+    def always_locked(src, dst):
+        raise PermissionError(5, "Access is denied")
+
+    monkeypatch.setattr(worker.os, "replace", always_locked)
+    worker.write_progress(path, 2, 2, 6.0)  # must not raise
+    assert json.loads(path.read_text())["done"] == 1
+
+
 def test_measure_cancel_kills_worker(manifest, monkeypatch):
     monkeypatch.setenv("WHISPERLITE_DUMMY_DELAY", "5")
     cancel = threading.Event()
