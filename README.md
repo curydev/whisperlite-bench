@@ -225,6 +225,19 @@ whisperlite prepare-data --out data/pilot --limit 50 --stride 9
 docker run --rm -p 127.0.0.1:8765:8765 -e WHISPERLITE_HOST="$(hostname -s)" -v "$PWD/data:/app/data" -v "$PWD/results:/app/results" -v whisperlite-cache:/cache whisperlite gui --host 0.0.0.0 --port 8765 --no-browser
 ```
 
+### Windows 앱으로 받기 (x64)
+
+Python, 빌드 도구, ffmpeg를 설치하지 않고 웹 화면을 쓰는 방법입니다. zip에 whisperlite, faster-whisper, 모든 x64 CPU에서 도는 whisper.cpp, 샘플 음성 50개, 팀 기준표가 들어 있습니다(약 100MB).
+
+1. [Releases](https://github.com/curydev/whisperlite-bench/releases)에서 `whisperlite-win-x64.zip`을 받습니다. 릴리스 전에는 Actions의 `package` 실행 결과(Artifacts)에서 받습니다.
+2. 압축을 풀고 `whisperlite.exe`를 더블클릭하면 브라우저에 화면이 열립니다.
+3. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다(서명하지 않은 앱이라서 뜹니다).
+
+- **인터넷:** 모델은 들어 있지 않아 처음 쓸 때 받습니다(medium까지 약 4.5GB, 사용자 폴더의 `.cache`).
+- **결과 파일:** 압축을 푼 폴더의 `results/`에 쌓입니다.
+- **명령으로 쓰기:** 압축을 푼 폴더에서 `whisperlite.exe doctor`처럼 다른 명령도 쓸 수 있습니다.
+- **직접 빌드:** `packaging/build-windows.ps1`을 실행합니다(git, uv, C++ 워크로드가 있는 Visual Studio 2022, 샘플을 새로 받을 때는 ffmpeg 필요). 출처와 라이선스는 앱의 `NOTICE.txt`에 있습니다.
+
 ## 저장소 구조
 
 ```text
@@ -243,6 +256,7 @@ docker run --rm -p 127.0.0.1:8765:8765 -e WHISPERLITE_HOST="$(hostname -s)" -v "
 │   └── runners/          실행기별 어댑터 (openai, faster, whispercpp)
 ├── tests/                단위 테스트
 ├── docker/Dockerfile     사전 측정용 Ubuntu 22.04 환경
+├── packaging/            Windows 앱 빌드 (PyInstaller, whisper.cpp)
 ├── docs/                 측정 규칙, 저장소 구조 분석, 기기 목록, 문제 해결 기록
 └── results/              측정 결과 CSV와 그래프
 ```

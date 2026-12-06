@@ -1,0 +1,37 @@
+name: package
+
+# Builds the Windows x64 app (packaging/build-windows.ps1). A pushed v* tag
+# also attaches the zip to that GitHub release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/package.yml"
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # the 50 sample clips are prepared from the dataset with ffmpeg
+      - run: choco install ffmpeg --no-progress -y
+      - name: Build
+        shell: powershell
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:Path
+          .\packaging\build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whisperlite-win-x64
+          path: packaging/dist/whisperlite-win-x64.zip
+          if-no-files-found: error
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/dist/whisperlite-win-x64.zip

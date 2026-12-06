@@ -22,3 +22,7 @@ results/trial/
 results/quick_*_gui.csv
 results/quick_*_gui_hyps/
 .hallmark/
+
+# packaged app build (packaging/build-windows.ps1)
+packaging/build/
+packaging/dist/
