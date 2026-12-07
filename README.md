@@ -226,13 +226,17 @@ docker run --rm -p 127.0.0.1:8765:8765 -e WHISPERLITE_HOST="$(hostname -s)" -v "
 
 Python, 빌드 도구, ffmpeg를 설치하지 않고 웹 화면을 쓰는 방법입니다. zip에 whisperlite, faster-whisper, 모든 x64 CPU에서 도는 whisper.cpp, 샘플 음성 50개, 팀 기준표가 들어 있습니다(약 100MB).
 
-1. [Releases](https://github.com/curydev/whisperlite-bench/releases)에서 `whisperlite-win-x64.zip`을 받습니다. 릴리스 전에는 Actions의 `package` 실행 결과(Artifacts)에서 받습니다.
+- **지원 환경:** Windows 10·11 x64만 지원합니다. ARM Windows와 macOS용 앱은 아직 없습니다(이 경우 위의 직접 실행 설치를 쓰세요).
+
+1. [Releases](https://github.com/curydev/whisperlite-bench/releases)에서 가장 위 릴리스의 `whisperlite-win-x64.zip`을 받습니다.
 2. 압축을 풀고 `whisperlite.exe`를 더블클릭하면 브라우저에 화면이 열립니다.
 3. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다(서명하지 않은 앱이라서 뜹니다).
 
+- **측정 시간:** 조건에 따라 다릅니다. Ryzen 7 5700X3D(8스레드)에서 small급(small·medium 8개 설정)은 약 30분 걸렸고, 노트북은 더 걸립니다. 측정 중에는 다른 작업을 하지 마세요. 바쁠 때 잰 속도는 결과 파일에 남아 다음 추천까지 틀어집니다.
 - **인터넷:** 모델은 들어 있지 않아 처음 쓸 때 받습니다(medium까지 약 4.5GB, 사용자 폴더의 `.cache`).
 - **결과 파일:** 압축을 푼 폴더의 `results/`에 쌓입니다.
 - **명령으로 쓰기:** 압축을 푼 폴더에서 `whisperlite.exe doctor`처럼 다른 명령도 쓸 수 있습니다.
+- **문제 신고:** 실행이 안 되거나 측정이 실패하면, 압축을 푼 폴더에서 `whisperlite.exe doctor`를 실행한 결과와 화면의 측정 기록을 ["설치·실행 오류" 이슈](https://github.com/curydev/whisperlite-bench/issues/new?template=install-error.md)에 붙여 주세요.
 - **직접 빌드:** `packaging/build-windows.ps1`을 실행합니다(git, uv, C++ 워크로드가 있는 Visual Studio 2022, 샘플을 새로 받을 때는 ffmpeg 필요). 출처와 라이선스는 앱의 `NOTICE.txt`에 있습니다.
 
 ## 저장소 구조
