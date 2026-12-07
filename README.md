@@ -45,9 +45,9 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 | i5-10210U Docker | 2.6배 (cpp Q8_0) | 4.5배 (faster INT8) | 4.5배 (faster INT8) | — |
 | 5600X 직접 실행 | 2.6배 (cpp Q8_0) | 3.0배 (faster INT8) | 3.6배 (faster INT8) | 4.2배 (faster INT8) |
 
-**② 원본 대비 CER 증가폭.** small과 medium에서는 모든 경량 조합이 원본보다 최대 0.4%p 높습니다. tiny와 base의 whisper.cpp는 원본보다 0.3~1.4%p 낮습니다. 예외는 두 가지입니다.
-- faster-whisper base INT8은 1.5~2.2%p 높습니다. 맥 직접 실행(0.1%p)과 5600X(0.3%p)만 낮습니다.
-- faster-whisper tiny INT8은 x86 네 환경(5700X3D 직접 실행·Docker, i5-10210U Docker, 5600X 직접 실행)에서 CER이 0.60~0.67로 원본(0.22)보다 크게 나쁩니다. 457문장 중 159~166문장의 전사가 정답보다 3배 넘게 길어지기 때문입니다(공백을 포함한 글자 수 기준). 그중 142~154문장은 쉼표가 끝없이 이어지는 형태이고, `,000` 반복은 6~10문장뿐입니다. 맥에서는 0.21~0.22로 정상입니다.
+**② 원본 대비 CER 증가폭.** small과 medium에서는 모든 경량 조합이 원본보다 최대 0.4%p 높습니다. tiny와 base의 whisper.cpp는 원본보다 0.3-1.4%p 낮습니다. 예외는 두 가지입니다.
+- faster-whisper base INT8은 1.5-2.2%p 높습니다. 맥 직접 실행(0.1%p)과 5600X(0.3%p)만 낮습니다.
+- faster-whisper tiny INT8은 x86 네 환경(5700X3D 직접 실행·Docker, i5-10210U Docker, 5600X 직접 실행)에서 CER이 0.60-0.67로 원본(0.22)보다 크게 나쁩니다. 457문장 중 159-166문장의 전사가 정답보다 3배 넘게 길어지기 때문입니다(공백을 포함한 글자 수 기준). 그중 142-154문장은 쉼표가 끝없이 이어지는 형태이고, `,000` 반복은 6-10문장뿐입니다. 맥에서는 0.21-0.22로 정상입니다.
 - 같은 CPU(i5-10210U)를 쓰는 다른 노트북에서 Docker 없이 직접 실행한 50문장 측정([results/sample50_lg-gram16.csv](results/sample50_lg-gram16.csv), PR [#4](https://github.com/curydev/whisperlite-bench/pull/4))은 0.19로 정상이었습니다. 같은 50문장이 i5-10210U Docker에서는 0.45였습니다. 따라서 x86 CPU만으로는 설명되지 않습니다.
 
 **③ 최대 메모리.** 양자화한 조합은 메모리를 크게 줄입니다. 5700X3D Docker의 medium을 예로 들면 다음과 같습니다(openai/whisper 4,664MB 기준).
@@ -61,8 +61,8 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 **④ 기기 간 경향.**
 - **CPU 계열에 따라 가장 빠른 구현이 다릅니다.** 맥(ARM)에서는 모든 모델에서 whisper.cpp Q8_0이 가장 빠릅니다. x86 네 환경에서는 tiny만 whisper.cpp Q8_0이고, base부터는 faster-whisper INT8이 가장 빠릅니다.
 - **맥 Docker의 faster-whisper INT8:** base와 small에서는 원본보다도 느립니다(0.9배).
-- **같은 CPU 계열 안에서는 순서가 거의 같습니다.** 20개 조합의 RTF 순위 상관(Spearman)은 x86 환경끼리 0.97~1.00입니다. 맥과 x86 사이는 0.78~0.96입니다. i5-10210U는 medium이 없어 15개 조합으로 비교했습니다.
-- **같은 계열 CPU끼리는 속도만 다릅니다.** 5600X(6스레드)는 5700X3D 직접 실행(8스레드)보다 1.04~1.71배 느렸습니다. CER은 faster-whisper INT8 두 조합(tiny 5.0%p, base 1.4%p)을 빼면 18개 조합 모두 0.3%p 안에서 같았습니다.
+- **같은 CPU 계열 안에서는 순서가 거의 같습니다.** 20개 조합의 RTF 순위 상관(Spearman)은 x86 환경끼리 0.97-1.00입니다. 맥과 x86 사이는 0.78-0.96입니다. i5-10210U는 medium이 없어 15개 조합으로 비교했습니다.
+- **같은 계열 CPU끼리는 속도만 다릅니다.** 5600X(6스레드)는 5700X3D 직접 실행(8스레드)보다 1.04-1.71배 느렸습니다. CER은 faster-whisper INT8 두 조합(tiny 5.0%p, base 1.4%p)을 빼면 18개 조합 모두 0.3%p 안에서 같았습니다.
 - **CER은 환경과 거의 무관합니다.** 같은 조합의 CER 차이는 0.5%p 이하입니다. 예외는 위의 faster-whisper INT8 두 조합입니다.
 
 ![RTF와 CER](results/figures/rtf_vs_cer.png)
@@ -76,12 +76,12 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 
 손해 배율은 추천한 조합의 실제 RTF를 최적 조합의 RTF로 나눈 값입니다.
 - **짧은 측정의 정확도:** 짧은 측정은 빠르기 순서를 잘 맞힙니다(순위 상관 0.98). 다만 RTF를 평균 9% 빠르게 잡습니다.
-- **틀린 추천의 원인:** 대부분 faster-whisper small FP32 하나 때문입니다. 짧은 측정에서는 0.37~0.43인데, 전체 측정은 두 번 모두 0.55~0.57이었습니다.
+- **틀린 추천의 원인:** 대부분 faster-whisper small FP32 하나 때문입니다. 짧은 측정에서는 0.37-0.43인데, 전체 측정은 두 번 모두 0.55-0.57이었습니다.
 - **다른 기기:** 아직 맥에서만 검증했습니다. 다른 기기는 50문장 짧은 측정이 들어오면 검증합니다.
 
 **⑥ Docker와 직접 실행의 차이.** 같은 PC에서 Docker가 직접 실행보다 얼마나 느린지는 플랫폼에 따라 크게 다릅니다.
-- **맥:** Docker가 1.9~4.9배 느립니다(중앙값 2.8배). Colima VM 안에서 돌고, whisper.cpp는 macOS의 Accelerate 가속을 쓰지 못합니다.
-- **5700X3D:** Docker와 직접 실행의 RTF 비율이 0.75~1.13배(중앙값 1.0배)로 비슷합니다.
+- **맥:** Docker가 1.9-4.9배 느립니다(중앙값 2.8배). Colima VM 안에서 돌고, whisper.cpp는 macOS의 Accelerate 가속을 쓰지 못합니다.
+- **5700X3D:** Docker와 직접 실행의 RTF 비율이 0.75-1.13배(중앙값 1.0배)로 비슷합니다.
 - **CER:** 두 기기 모두 환경을 바꿔도 거의 같습니다.
 
 ![Docker와 직접 실행 비교](results/figures/docker_vs_native.png)
@@ -90,7 +90,7 @@ Zeroth-Korean 테스트셋 457문장(71.5분)을 기기 4대, 6개 환경에서 
 
 - **ARM(맥):** whisper.cpp Q8_0을 쓰세요. 모든 크기에서 가장 빠르고 메모리도 가장 적게 씁니다.
 - **x86:** tiny는 whisper.cpp Q8_0, base부터는 faster-whisper INT8을 쓰세요. faster-whisper tiny INT8은 x86 네 환경에서 반복 오류가 났으므로 피하세요. 정상으로 나온 x86 환경도 있어 원인은 아직 모릅니다.
-- **정확도가 필요하면:** 한국어에서는 small(CER 약 9.7%)부터 쓸 만합니다. medium은 CER이 7.3~7.7%로 가장 낮고, 가장 빠른 조합의 RTF는 직접 실행 기준 0.38(맥)~0.56(5600X)입니다.
+- **정확도가 필요하면:** 한국어에서는 small(CER 약 9.7%)부터 쓸 만합니다. medium은 CER이 7.3-7.7%로 가장 낮고, 가장 빠른 조합의 RTF는 직접 실행 기준 0.38(맥)-0.56(5600X)입니다.
 - **속도 측정 환경:** 맥에서는 Docker 측정값으로 실제 속도를 판단하지 마세요. 직접 실행에서 다시 재야 합니다.
 
 ### 한계
@@ -214,7 +214,7 @@ whisperlite prepare-data --out data/pilot --limit 50 --stride 9
 5. 정확도와 속도 슬라이더를 고르고 **측정 시작**을 누릅니다. 음성 3개로 시험 측정을 한 뒤 후보마다 음성 50개를 잽니다.
 
 - **Windows:** whisper.cpp를 PATH에 두지 않았다면 실행 전에 경로를 지정합니다. 예: PowerShell에서 `$env:WHISPER_CPP_BIN="C:\whisper.cpp\build\bin\Release\whisper-cli.exe"`
-- **CER 기준표:** CPU 계열이 같은 팀 측정 전부에서 조합마다 가장 나쁜 CER을 씁니다(ARM은 맥 2개 환경, x86은 4개 환경). INT8의 CER은 같은 계열 PC끼리도 달라서(faster-whisper base INT8은 x86에서 0.156~0.175), 한 PC의 값을 쓰면 추천이 그 PC에 따라 바뀌기 때문입니다. 또 이 PC의 짧은 측정 CER이 팀 값보다 0.02 넘게 높으면, 그 설정은 이 PC에서 인식이 무너진 것으로 보고 뺍니다(정상이면 50개 샘플의 CER은 팀 값보다 낮게 나옵니다). 바꾸려면 `--reference <CSV> [<CSV> ...]`를 씁니다.
+- **CER 기준표:** CPU 계열이 같은 팀 측정 전부에서 조합마다 가장 나쁜 CER을 씁니다(ARM은 맥 2개 환경, x86은 4개 환경). INT8의 CER은 같은 계열 PC끼리도 달라서(faster-whisper base INT8은 x86에서 0.156-0.175), 한 PC의 값을 쓰면 추천이 그 PC에 따라 바뀌기 때문입니다. 또 이 PC의 짧은 측정 CER이 팀 값보다 0.02 넘게 높으면, 그 설정은 이 PC에서 인식이 무너진 것으로 보고 뺍니다(정상이면 50개 샘플의 CER은 팀 값보다 낮게 나옵니다). 바꾸려면 `--reference <CSV> [<CSV> ...]`를 씁니다.
 - **결과 파일:** `results/quick_<PC>_gui.csv`(Docker는 `quick_<PC>_docker_gui.csv`)에 쌓이고, 다음 측정에서 다시 쓰입니다. PC가 바쁠 때 잰 값은 실제보다 느리게 남으니, 그럴 때는 이 파일과 `_hyps` 폴더를 지우고 다시 재세요.
 - **Docker:** 컨테이너 안에서는 `--host 0.0.0.0`으로 띄우고 포트를 이 PC에만 엽니다. 브라우저에서 `http://127.0.0.1:8765/`를 엽니다. macOS·Windows의 Docker는 VM 때문에 직접 실행보다 느리게 잽니다.
 
