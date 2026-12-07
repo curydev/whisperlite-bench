@@ -201,7 +201,8 @@ def build_parser():
     s.add_argument("--host", default="127.0.0.1",
                    help="Docker 안에서는 0.0.0.0 (docker run -p 127.0.0.1:8765:8765 과 함께)")
     s.add_argument("--no-browser", action="store_true", help="브라우저를 열지 않음")
-    s.add_argument("--reference", help="CER 기준표 (기본: CPU 계열에 맞는 팀 측정 결과)")
+    s.add_argument("--reference", nargs="+",
+                   help="CER 기준표 CSV, 여러 개면 조합마다 가장 나쁜 CER (기본: CPU 계열이 같은 팀 측정 전부)")
     s.add_argument("--sample", help="짧은 측정용 manifest (기본: data/pilot/manifest.csv)")
     s.add_argument("--threads", type=int, default=sysinfo.default_threads())
     s.set_defaults(func=cmd_gui)

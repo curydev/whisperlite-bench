@@ -6,6 +6,7 @@ It runs in a background thread; the UI polls snapshot() and calls cancel().
 
 import os
 import platform
+import statistics
 import threading
 import time
 from pathlib import Path
@@ -47,6 +48,10 @@ SPEED = {
     "4x": {"label": "실시간의 4배 (RTF 0.25 이하)", "max_rtf": 0.25},
 }
 RTF_MARGIN = 0.10  # short runs read about 9% fast (recommendation check, MacBook Air)
+# A configuration whose 50-clip CER on this PC exceeds the team's (worst) CER by
+# more than this is rejected: working ones score 0.008-0.04 below it, broken
+# ones (tiny INT8 repetition loops) 0.27 and more above.
+LOCAL_CER_MARGIN = 0.02
 TRIAL_FILES = 3
 SAMPLE_LIMIT, SAMPLE_STRIDE = 50, 9  # same 50 files as the recommendation check
 
@@ -58,12 +63,49 @@ def config_label(key):
     return f"{LABEL.get(runner, runner)} {model} {precision.upper()}"
 
 
-def default_reference():
-    """CER and RAM table measured on the same CPU family: CER of faster-whisper
-    tiny INT8 differs between ARM and x86 (0.21 vs 0.65)."""
-    arm = platform.machine().lower() in ("arm64", "aarch64")
-    name = "bench_macbookair-m3.csv" if arm else "bench_amd-5700x3d-desktop.csv"
-    return ROOT / "results" / name
+# The team's full (457-clip) runs per CPU family. INT8 CER differs between
+# machines of one family too (faster-whisper base INT8 on x86: 0.156 to 0.175),
+# so no single machine's table stands for the family.
+REFERENCES = {
+    "arm": ["bench_macbookair-m3.csv", "bench_macbookair-m3_docker.csv"],
+    "x86": ["bench_amd-5700x3d-desktop.csv", "bench_amd-5700x3d-desktop_docker.csv",
+            "bench_DESKTOP-0111OH2_docker.csv", "bench_desktop-8afclth.csv"],
+}
+
+
+def cpu_family():
+    return "arm" if platform.machine().lower() in ("arm64", "aarch64") else "x86"
+
+
+def default_references():
+    return [ROOT / "results" / name for name in REFERENCES[cpu_family()]
+            if (ROOT / "results" / name).exists()]
+
+
+def merge_references(paths):
+    """One row per configuration over the given bench tables: the worst CER,
+    so that a configuration counts as accurate enough only if it was on every
+    machine the team measured, and the median peak RAM. RAM only decides what
+    is worth measuring (this PC's own peak is measured), and the largest figure
+    would be a Docker one (Linux counts it differently), which would skip
+    configurations that fit. Configurations missing from a table (a laptop
+    without medium) use the tables that have them."""
+    seen = {}
+    for path in paths:
+        for r in read_rows(path):
+            if r.get("error") or not r.get("cer"):
+                continue
+            s = seen.setdefault(_key(r), {"row": r, "cer": [], "ram": []})
+            s["cer"].append(float(r["cer"]))
+            if r.get("peak_ram_mb"):
+                s["ram"].append(float(r["peak_ram_mb"]))
+    merged = []
+    for s in seen.values():
+        r = s["row"]
+        merged.append({"runner": r["runner"], "model": r["model"], "precision": r["precision"], "rtf": r["rtf"],
+                       "cer": str(max(s["cer"])), "error": "", "tables": len(s["cer"]),
+                       "peak_ram_mb": str(statistics.median(s["ram"])) if s["ram"] else ""})
+    return merged
 
 
 def default_sample():
@@ -73,7 +115,11 @@ def default_sample():
 class Session:
     def __init__(self, reference=None, sample=None, quick_csv=None, threads=None,
                  runners=("faster", "whispercpp"), trial_files=TRIAL_FILES):
-        self.reference = Path(reference or default_reference())
+        if reference is None:
+            reference = default_references()
+        elif isinstance(reference, (str, Path)):
+            reference = [reference]
+        self.references = [Path(p) for p in reference]
         self.sample = Path(sample or default_sample())
         host = sysinfo.hostname().split(".")[0] or "host"
         # Docker and native runs on one PC differ a lot in speed: never mix them
@@ -136,7 +182,8 @@ class Session:
         checks = doctor.run_checks()
         info = sysinfo.collect()
         info["threads"] = self.threads
-        info["reference"] = self.reference.name
+        info["reference"] = [p.name for p in self.references]
+        info["reference_label"] = self.reference_label()
         info["reference_summary"] = self.reference_summary()
         problems = [c for c in checks if c["status"] == "fail"]
         self._set(checks=checks, system=info, phase="ready" if self.usable(checks) else "error",
@@ -144,11 +191,22 @@ class Session:
         self._log(f"환경 확인: 문제 {len(problems)}개")
         return checks
 
+    def reference_rows(self):
+        return merge_references(self.references)
+
+    def reference_label(self):
+        n = len(self.references)
+        if n == 1:
+            return f"{self.references[0].name} 측정값"
+        names = {p.name for p in self.references}
+        family = next((f.upper() for f, files in REFERENCES.items() if names <= set(files)), None)
+        return f"팀이 잰 {family} 환경 {n}개 중 가장 나쁜 값" if family else f"측정표 {n}개 중 가장 나쁜 값"
+
     def reference_summary(self):
         """CER and memory range per model size among the configs that can be
         recommended, so the screen can show what each accuracy step means."""
         try:
-            rows = read_rows(self.reference)
+            rows = self.reference_rows()
         except OSError:
             return []
         out = []
@@ -206,7 +264,7 @@ class Session:
             return
         if not self.sample.exists():
             raise RuntimeError("샘플 음성이 없습니다. '샘플 준비'를 먼저 누르세요")
-        reference = read_rows(self.reference)
+        reference = self.reference_rows()
         configs, available_mb = self.candidates(reference, runners, max_cer)
         self._log(f"후보 {len(configs)}개 (허용 CER {max_cer}, 사용 가능 메모리 {available_mb:.0f}MB)")
         if self.too_big:
@@ -224,10 +282,16 @@ class Session:
         if self._cancel.is_set():
             return self._cancelled()
 
-        best, cands = recommend(reference, rows, max_cer, max_rtf, available_mb, RTF_MARGIN)
+        best, cands = recommend(reference, rows, max_cer, max_rtf, available_mb, RTF_MARGIN,
+                                local_cer_margin=LOCAL_CER_MARGIN)
         table = [{"key": c.key, "label": config_label(c.key), "rtf": c.rtf, "cer": c.cer,
-                  "ram_mb": c.peak_ram_mb, "best": c is best, "note": ", ".join(c.rejected)}
+                  "local_cer": c.local_cer, "ram_mb": c.peak_ram_mb, "best": c is best,
+                  "note": ", ".join(c.rejected)}
                  for c in cands]
+        for c in cands:
+            if c.local_cer is not None and c.local_cer > c.cer + LOCAL_CER_MARGIN:
+                self._log(f"제외: {config_label(c.key)}, 이 PC의 CER {c.local_cer:.3f}이 팀 측정 {c.cer:.3f}보다 "
+                          "크게 높습니다")
         failed = [{"key": _key(r), "label": config_label(_key(r)), "error": r["error"]}
                   for r in rows if r.get("error")]
         self._set(phase="done", progress=None, result={

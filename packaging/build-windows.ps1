@@ -87,7 +87,8 @@ if (-not (Test-Path "$sample\manifest.csv")) {
     Run $py @("-m", "whisperlite.cli", "prepare-data", "--out", $sample, "--limit", "50", "--stride", "9")
 }
 Copy-Item -Recurse $sample "$app\data\pilot"
-Copy-Item "$repo\results\bench_amd-5700x3d-desktop.csv", "$repo\results\bench_macbookair-m3.csv" "$app\results\"
+# the team's full runs: the GUI takes the worst CER over its CPU family (app.REFERENCES)
+Copy-Item "$repo\results\bench_*.csv" "$app\results\"
 Copy-Item "$repo\LICENSE" "$app\LICENSE.txt"
 Copy-Item "$repo\packaging\NOTICE.txt" "$app\NOTICE.txt"
 

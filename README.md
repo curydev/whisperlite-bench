@@ -214,7 +214,7 @@ whisperlite prepare-data --out data/pilot --limit 50 --stride 9
 5. 정확도와 속도 슬라이더를 고르고 **측정 시작**을 누릅니다. 음성 3개로 시험 측정을 한 뒤 후보마다 음성 50개를 잽니다.
 
 - **Windows:** whisper.cpp를 PATH에 두지 않았다면 실행 전에 경로를 지정합니다. 예: PowerShell에서 `$env:WHISPER_CPP_BIN="C:\whisper.cpp\build\bin\Release\whisper-cli.exe"`
-- **CER 기준표:** CPU 계열을 보고 자동으로 고릅니다(ARM은 `bench_macbookair-m3.csv`, x86은 `bench_amd-5700x3d-desktop.csv`). 바꾸려면 `--reference <CSV>`를 씁니다.
+- **CER 기준표:** CPU 계열이 같은 팀 측정 전부에서 조합마다 가장 나쁜 CER을 씁니다(ARM은 맥 2개 환경, x86은 4개 환경). INT8의 CER은 같은 계열 PC끼리도 달라서(faster-whisper base INT8은 x86에서 0.156~0.175), 한 PC의 값을 쓰면 추천이 그 PC에 따라 바뀌기 때문입니다. 또 이 PC의 짧은 측정 CER이 팀 값보다 0.02 넘게 높으면, 그 설정은 이 PC에서 인식이 무너진 것으로 보고 뺍니다(정상이면 50개 샘플의 CER은 팀 값보다 낮게 나옵니다). 바꾸려면 `--reference <CSV> [<CSV> ...]`를 씁니다.
 - **결과 파일:** `results/quick_<PC>_gui.csv`(Docker는 `quick_<PC>_docker_gui.csv`)에 쌓이고, 다음 측정에서 다시 쓰입니다. PC가 바쁠 때 잰 값은 실제보다 느리게 남으니, 그럴 때는 이 파일과 `_hyps` 폴더를 지우고 다시 재세요.
 - **Docker:** 컨테이너 안에서는 `--host 0.0.0.0`으로 띄우고 포트를 이 PC에만 엽니다. 브라우저에서 `http://127.0.0.1:8765/`를 엽니다. macOS·Windows의 Docker는 VM 때문에 직접 실행보다 느리게 잽니다.
 

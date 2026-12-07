@@ -64,6 +64,48 @@ def test_recommend_rtf_margin():
     assert best is None and "여유" in cands[0].rejected[0]
 
 
+def test_recommend_rejects_cer_breakdown_on_this_pc():
+    # a 50-clip run scores below the team's CER when it works, far above when it loops
+    bench = [{"runner": "faster", "model": "tiny", "precision": "int8", "cer": "0.21", "rtf": "1", "peak_ram_mb": "1"}]
+    ok = [{"runner": "faster", "model": "tiny", "precision": "int8", "rtf": "0.05", "cer": "0.19", "peak_ram_mb": "1"}]
+    loops = [dict(ok[0], cer="0.49")]
+    assert recommend(bench, ok, 0.3, local_cer_margin=0.02)[0] is not None
+    best, cands = recommend(bench, loops, 0.3, local_cer_margin=0.02)
+    assert best is None and "이 PC의 CER 0.490" in cands[0].rejected[0]
+    assert recommend(bench, loops, 0.3)[0] is not None  # off unless asked (CLI recommend)
+
+
+def test_merge_references_takes_worst_cer_and_median_ram(tmp_path):
+    def table(name, rows):
+        path = tmp_path / name
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["runner", "model", "precision", "rtf", "cer", "peak_ram_mb", "error"])
+            w.writeheader()
+            for r in rows:
+                w.writerow(dict(zip(["runner", "model", "precision", "rtf", "cer", "peak_ram_mb", "error"], r)))
+        return path
+
+    a = table("a.csv", [("faster", "base", "int8", "0.07", "0.1706", "283", ""),
+                        ("faster", "medium", "int8", "0.5", "0.0746", "1638", "")])
+    b = table("b.csv", [("faster", "base", "int8", "0.08", "0.1564", "328", ""),
+                        ("faster", "tiny", "int8", "", "", "200", "TypeError")])  # failed rows are skipped
+    rows = {app._key(r): r for r in app.merge_references([a, b])}
+    assert set(rows) == {"faster/base/int8", "faster/medium/int8"}
+    assert float(rows["faster/base/int8"]["cer"]) == 0.1706
+    assert float(rows["faster/base/int8"]["peak_ram_mb"]) == (283 + 328) / 2  # median
+    assert rows["faster/medium/int8"]["tables"] == 1  # only in one table: still usable
+
+
+def test_default_references_cover_the_cpu_family(monkeypatch):
+    monkeypatch.setattr(app.platform, "machine", lambda: "AMD64")
+    names = [p.name for p in app.default_references()]
+    assert names == app.REFERENCES["x86"]
+    monkeypatch.setattr(app.platform, "machine", lambda: "arm64")
+    assert [p.name for p in app.default_references()] == app.REFERENCES["arm"]
+    s = app.Session(sample="none.csv", quick_csv="q.csv", threads=1)
+    assert s.reference_label() == "팀이 잰 ARM 환경 2개 중 가장 나쁜 값"
+
+
 def test_doctor_package_checks(monkeypatch):
     assert doctor.check_package("no-such-package-xyz")["status"] == "fail"
     monkeypatch.setattr(doctor, "_version", lambda d: "1.0.0")
