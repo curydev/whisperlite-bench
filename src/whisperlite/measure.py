@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 import psutil
@@ -100,9 +101,43 @@ def read_hyps(path) -> list:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def measure(config, manifest, threads, timeout=None, save_hyps=None) -> dict:
-    """Run one configuration. save_hyps: optional .jsonl path for the transcripts."""
+def worker_command(job_path, out_path) -> list:
+    """How to start the worker process. A frozen (packaged) app has no
+    `python -m`, so it re-runs its own executable with a worker flag."""
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--whisperlite-worker", str(job_path), str(out_path)]
+    return [sys.executable, "-m", "whisperlite.worker", str(job_path), str(out_path)]
+
+
+def _read_progress(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _report(path, on_progress, last):
+    """Call on_progress when the worker's progress file changed; returns what was seen."""
+    if not on_progress:
+        return last
+    p = _read_progress(path)
+    if p and p != last:
+        on_progress(p["done"], p["total"], p["audio_done"])
+        return p
+    return last
+
+
+def measure(config, manifest, threads, timeout=None, save_hyps=None,
+            limit=None, on_progress=None, cancel=None, poll=0.5) -> dict:
+    """Run one configuration. save_hyps: optional .jsonl path for the transcripts.
+
+    limit: only the first N files (a quick trial run).
+    on_progress(done_files, total_files, audio_done_seconds): called while it runs.
+    cancel: a threading.Event; when set, the worker is killed and the row says so.
+    """
     items = load_manifest(manifest)
+    if limit:
+        items = items[:limit]
     audio_seconds = sum(i["duration"] for i in items)
     row = {
         "runner": config.runner, "model": config.model, "precision": config.precision,
@@ -111,21 +146,38 @@ def measure(config, manifest, threads, timeout=None, save_hyps=None) -> dict:
     }
     with tempfile.TemporaryDirectory() as tmp:
         job_path, out_path = Path(tmp) / "job.json", Path(tmp) / "result.json"
+        progress_path, err_path = Path(tmp) / "progress.json", Path(tmp) / "stderr.txt"
         job_path.write_text(json.dumps({
             "runner": config.runner, "model": config.model, "precision": config.precision,
             "threads": threads, "manifest": str(Path(manifest).resolve()),
+            "limit": limit, "progress": str(progress_path),
         }))
-        proc = subprocess.Popen(
-            [sys.executable, "-m", "whisperlite.worker", str(job_path), str(out_path)],
-            stderr=subprocess.PIPE, text=True,
-        )
-        with PeakMemory(proc.pid) as mem:
-            try:
-                _, stderr = proc.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                _, stderr = proc.communicate()
-                stderr = f"timeout after {timeout}s"
+        stopped = None
+        # stderr goes to a file, not a pipe: a chatty library could fill a pipe
+        # while we are busy polling, and block the worker.
+        with open(err_path, "w", encoding="utf-8") as err, \
+                subprocess.Popen(worker_command(job_path, out_path), stderr=err) as proc, \
+                PeakMemory(proc.pid) as mem:
+            started = time.monotonic()
+            last = None
+            while True:
+                try:
+                    proc.wait(timeout=poll)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                if cancel is not None and cancel.is_set():
+                    stopped = "cancelled"
+                elif timeout and time.monotonic() - started > timeout:
+                    stopped = f"timeout after {timeout}s"
+                if stopped:
+                    proc.kill()
+                    proc.wait()
+                    break
+                last = _report(progress_path, on_progress, last)
+            if not stopped:
+                _report(progress_path, on_progress, last)  # the last file may finish between polls
+        stderr = stopped or err_path.read_text(encoding="utf-8", errors="replace")
         row["peak_ram_mb"] = round(mem.peak / 2**20, 1)
         if proc.returncode != 0 or not out_path.exists():
             # last line is usually the exception (e.g. MemoryError, missing library)

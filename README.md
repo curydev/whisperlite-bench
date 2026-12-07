@@ -188,6 +188,57 @@ whisperlite plot results/reference.csv --out results/rtf_cer.png
 
 결과 CSV 형식은 [results/README.md](results/README.md)를 보세요.
 
+### 웹 화면으로 추천 받기 (`whisperlite gui`)
+
+명령어 대신 화면에서 조건을 고르고, 이 PC에서 짧게 측정해 설정을 추천받습니다. 정확도(CER)는 팀이 457문장으로 잰 값을 쓰고, 속도와 메모리만 이 PC에서 음성 50개로 잽니다. 추가로 설치할 패키지는 없습니다.
+
+1. 위의 **B. 직접 실행**처럼 설치합니다. 이미 설치했다면 새 코드를 받은 뒤 `pip install -e .`를 한 번 다시 실행합니다.
+2. 실행기를 확인합니다. 빠진 것이 있으면 `실패`로 나옵니다.
+
+```bash
+whisperlite doctor
+```
+
+3. 화면을 엽니다. 브라우저가 자동으로 열립니다.
+
+```bash
+whisperlite gui
+```
+
+4. 샘플 음성이 없으면 화면의 **샘플 음성 받기**를 누릅니다(인터넷, `datasets` 패키지, ffmpeg 필요). 명령으로 받아도 됩니다.
+
+```bash
+whisperlite prepare-data --out data/pilot --limit 50 --stride 9
+```
+
+5. 정확도와 속도 슬라이더를 고르고 **측정 시작**을 누릅니다. 음성 3개로 시험 측정을 한 뒤 후보마다 음성 50개를 잽니다.
+
+- **Windows:** whisper.cpp를 PATH에 두지 않았다면 실행 전에 경로를 지정합니다. 예: PowerShell에서 `$env:WHISPER_CPP_BIN="C:\whisper.cpp\build\bin\Release\whisper-cli.exe"`
+- **CER 기준표:** CPU 계열이 같은 팀 측정 전부에서 조합마다 가장 나쁜 CER을 씁니다(ARM은 맥 2개 환경, x86은 4개 환경). INT8의 CER은 같은 계열 PC끼리도 달라서(faster-whisper base INT8은 x86에서 0.156~0.175), 한 PC의 값을 쓰면 추천이 그 PC에 따라 바뀌기 때문입니다. 또 이 PC의 짧은 측정 CER이 팀 값보다 0.02 넘게 높으면, 그 설정은 이 PC에서 인식이 무너진 것으로 보고 뺍니다(정상이면 50개 샘플의 CER은 팀 값보다 낮게 나옵니다). 바꾸려면 `--reference <CSV> [<CSV> ...]`를 씁니다.
+- **결과 파일:** `results/quick_<PC>_gui.csv`(Docker는 `quick_<PC>_docker_gui.csv`)에 쌓이고, 다음 측정에서 다시 쓰입니다. PC가 바쁠 때 잰 값은 실제보다 느리게 남으니, 그럴 때는 이 파일과 `_hyps` 폴더를 지우고 다시 재세요.
+- **Docker:** 컨테이너 안에서는 `--host 0.0.0.0`으로 띄우고 포트를 이 PC에만 엽니다. 브라우저에서 `http://127.0.0.1:8765/`를 엽니다. macOS·Windows의 Docker는 VM 때문에 직접 실행보다 느리게 잽니다.
+
+```bash
+docker run --rm -p 127.0.0.1:8765:8765 -e WHISPERLITE_HOST="$(hostname -s)" -v "$PWD/data:/app/data" -v "$PWD/results:/app/results" -v whisperlite-cache:/cache whisperlite gui --host 0.0.0.0 --port 8765 --no-browser
+```
+
+### Windows 앱으로 받기 (x64)
+
+Python, 빌드 도구, ffmpeg를 설치하지 않고 웹 화면을 쓰는 방법입니다. zip에 whisperlite, faster-whisper, 모든 x64 CPU에서 도는 whisper.cpp, 샘플 음성 50개, 팀 기준표가 들어 있습니다(약 100MB).
+
+- **지원 환경:** Windows 10·11 x64만 지원합니다. ARM Windows와 macOS용 앱은 아직 없습니다(이 경우 위의 직접 실행 설치를 쓰세요).
+
+1. [Releases](https://github.com/curydev/whisperlite-bench/releases)에서 가장 위 릴리스의 `whisperlite-win-x64.zip`을 받습니다.
+2. 압축을 풀고 `whisperlite.exe`를 더블클릭하면 브라우저에 화면이 열립니다.
+3. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다(서명하지 않은 앱이라서 뜹니다).
+
+- **측정 시간:** 조건에 따라 다릅니다. Ryzen 7 5700X3D(8스레드)에서 small급(small·medium 8개 설정)은 약 30분 걸렸고, 노트북은 더 걸립니다. 측정 중에는 다른 작업을 하지 마세요. 바쁠 때 잰 속도는 결과 파일에 남아 다음 추천까지 틀어집니다.
+- **인터넷:** 모델은 들어 있지 않아 처음 쓸 때 받습니다(medium까지 약 4.5GB, 사용자 폴더의 `.cache`).
+- **결과 파일:** 압축을 푼 폴더의 `results/`에 쌓입니다.
+- **명령으로 쓰기:** 압축을 푼 폴더에서 `whisperlite.exe doctor`처럼 다른 명령도 쓸 수 있습니다.
+- **문제 신고:** 실행이 안 되거나 측정이 실패하면, 압축을 푼 폴더에서 `whisperlite.exe doctor`를 실행한 결과와 화면의 측정 기록을 ["설치·실행 오류" 이슈](https://github.com/curydev/whisperlite-bench/issues/new?template=install-error.md)에 붙여 주세요.
+- **직접 빌드:** `packaging/build-windows.ps1`을 실행합니다(git, uv, C++ 워크로드가 있는 Visual Studio 2022, 샘플을 새로 받을 때는 ffmpeg 필요). 출처와 라이선스는 앱의 `NOTICE.txt`에 있습니다.
+
 ## 저장소 구조
 
 ```text
@@ -198,11 +249,15 @@ whisperlite plot results/reference.csv --out results/rtf_cer.png
 │   ├── worker.py         조합 하나를 별도 프로세스에서 실행
 │   ├── measure.py        RTF·CER·최대 메모리 측정
 │   ├── recommend.py      추천 로직
+│   ├── doctor.py         실행기 설치·버전·디스크·메모리 점검
+│   ├── app.py            웹 화면의 측정·추천 흐름
+│   ├── gui.py, gui.html  `whisperlite gui` 웹 화면
 │   ├── sysinfo.py        CPU·RAM·Docker 메모리 제한
 │   ├── textnorm.py       CER 정규화
 │   └── runners/          실행기별 어댑터 (openai, faster, whispercpp)
 ├── tests/                단위 테스트
 ├── docker/Dockerfile     사전 측정용 Ubuntu 22.04 환경
+├── packaging/            Windows 앱 빌드 (PyInstaller, whisper.cpp)
 ├── docs/                 측정 규칙, 저장소 구조 분석, 기기 목록, 문제 해결 기록
 └── results/              측정 결과 CSV와 그래프
 ```

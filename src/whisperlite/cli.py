@@ -66,7 +66,8 @@ def cmd_recommend(args):
         print(f"사용 가능한 메모리 {available_mb:.0f}MB → 후보 {len(configs)}개 측정")
         _measure_all(configs, args.sample, args.threads, quick_path, args.timeout)
 
-    best, candidates = recommend(reference, read_rows(quick_path), args.max_cer, args.max_rtf, available_mb)
+    best, candidates = recommend(reference, read_rows(quick_path), args.max_cer, args.max_rtf, available_mb,
+                                 args.rtf_margin)
     print(f"\n{'설정':<28}{'RTF':>8}{'CER':>8}{'RAM(MB)':>10}  비고")
     for c in candidates:
         note = "추천" if c is best else ", ".join(c.rejected)
@@ -76,6 +77,24 @@ def cmd_recommend(args):
         return 1
     print(f"\n추천 설정: {best.key}")
     return 0
+
+
+def cmd_doctor(args):
+    from .doctor import run_checks, usable_runners
+
+    checks = run_checks()
+    mark = {"ok": "OK  ", "warn": "주의", "fail": "실패"}
+    for c in checks:
+        print(f"{mark[c['status']]}  {c['name']:<16}{c['detail']}")
+    runners = usable_runners(checks)
+    print(f"\n쓸 수 있는 실행기: {', '.join(runners) or '없음'}")
+    return 0 if runners else 1
+
+
+def cmd_gui(args):
+    from .gui import main as gui_main
+
+    gui_main(args)
 
 
 def cmd_rescore(args):
@@ -170,7 +189,23 @@ def build_parser():
     s.add_argument("--max-cer", type=float, required=True, help="허용 오류율, 예: 0.15")
     s.add_argument("--max-rtf", type=float, help="목표 속도, 예: 0.5 (음성 길이의 절반 시간)")
     s.add_argument("--quick-csv", help="이미 측정한 결과로 추천만 실행")
+    s.add_argument("--rtf-margin", type=float, default=0.0,
+                   help="짧은 측정 RTF에 더할 여유 비율, 예: 0.1 (짧은 측정은 약 9%% 빠르게 나옴)")
     s.set_defaults(func=cmd_recommend)
+
+    s = sub.add_parser("doctor", help="실행기 설치와 버전, 디스크·메모리 확인")
+    s.set_defaults(func=cmd_doctor)
+
+    s = sub.add_parser("gui", help="측정과 추천을 웹 화면으로 실행")
+    s.add_argument("--port", type=int, default=0, help="기본: 빈 포트를 자동으로 고름")
+    s.add_argument("--host", default="127.0.0.1",
+                   help="Docker 안에서는 0.0.0.0 (docker run -p 127.0.0.1:8765:8765 과 함께)")
+    s.add_argument("--no-browser", action="store_true", help="브라우저를 열지 않음")
+    s.add_argument("--reference", nargs="+",
+                   help="CER 기준표 CSV, 여러 개면 조합마다 가장 나쁜 CER (기본: CPU 계열이 같은 팀 측정 전부)")
+    s.add_argument("--sample", help="짧은 측정용 manifest (기본: data/pilot/manifest.csv)")
+    s.add_argument("--threads", type=int, default=sysinfo.default_threads())
+    s.set_defaults(func=cmd_gui)
 
     s = sub.add_parser("rescore", help="저장된 전사문으로 CER 다시 계산 (정규화 규칙이 바뀐 뒤)")
     s.add_argument("csv")
@@ -189,6 +224,11 @@ def build_parser():
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--whisperlite-worker"]:  # packaged app: measure.worker_command
+        from .worker import main as worker_main
+
+        return worker_main(argv[1:])
     args = build_parser().parse_args(argv)
     sys.exit(args.func(args) or 0)
 

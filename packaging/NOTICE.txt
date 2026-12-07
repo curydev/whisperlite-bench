@@ -1,0 +1,29 @@
+WhisperLite (Windows x64 app)
+https://github.com/curydev/whisperlite-bench
+
+This app bundles the following. Their licenses apply to those parts.
+
+Sample audio (data/pilot)
+  Zeroth-Korean Speech Corpus (OpenSLR SLR40), https://www.openslr.org/40/
+  License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changes: 50 utterances of the test split (every 9th one), taken from the
+  Hugging Face copy kresnik/zeroth_korean and converted to 16 kHz mono
+  16-bit WAV.
+
+whisper.cpp (whisper-cpp/), https://github.com/ggml-org/whisper.cpp
+  MIT License, see whisper-cpp/LICENSE-whisper.cpp.txt
+
+Microsoft Visual C++ runtime and OpenMP runtime (whisper-cpp/*140*.dll)
+  Redistributable files of Visual Studio 2022, under its license terms.
+
+Python packages (_internal/), among them:
+  faster-whisper (MIT), CTranslate2 (MIT), jiwer (Apache-2.0),
+  psutil (BSD-3-Clause), NumPy (BSD-3-Clause), tokenizers (Apache-2.0),
+  huggingface_hub (Apache-2.0), onnxruntime (MIT), RapidFuzz (MIT),
+  PyAV (BSD-3-Clause), which includes FFmpeg libraries under the
+  LGPL-2.1-or-later (source: https://ffmpeg.org/download.html),
+  and the Python runtime (PSF License).
+
+Whisper model files are not bundled. They are downloaded on first use from
+Hugging Face (Systran/faster-whisper-*, ggerganov/whisper.cpp) and are under
+the MIT License of OpenAI Whisper.

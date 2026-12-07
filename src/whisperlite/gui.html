@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhisperLite 설정 추천</title>
+<meta name="description" content="이 PC에서 조건을 지키는 가장 빠른 Whisper 설정을 재고 추천합니다.">
+<meta name="color-scheme" content="light dark">
+<!-- Visual pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400&family=Funnel+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // theme before first paint: the saved choice, else the system's; follows the system until the toggle is used
+  (function () {
+    const saved = localStorage.getItem("whisperlite-theme");
+    const sys = matchMedia("(prefers-color-scheme: dark)");
+    document.documentElement.dataset.theme = saved || (sys.matches ? "dark" : "light");
+    sys.addEventListener("change", (e) => {
+      if (!localStorage.getItem("whisperlite-theme")) document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+    });
+  })();
+</script>
+<style>
+  /* Hallmark · shape: app screen · genre: atmospheric · theme: Refract (by request) · redesign: full
+   * nav: top bar, the wordmark and the theme toggle · footer: one line, the name and the team repository · signature: the time one minute of speech takes, in Funnel Display 300 at 96px · states: idle, checking, preparing, trial, measuring, result, no-pass result, error, offline
+   * axes: light+dark (header toggle, system by default)/grotesk-sans/cool · posture: restrained · refract: no light and no glass by request · paper rgb(244 245 248) light, rgb(23 23 28) dark, accent rgb(0 100 255) by request · contrast: pass · v2.0.0 */
+  /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, without the light the panels could frame any tool; the result figure at statement size carries the screen */
+  /* Hallmark · dismissed 23 · .track > div is the 4px progress line beside the readout, under 1% of the viewport even when full */
+  /* Hallmark · dismissed 41 · .panel and .pc-panel inherit --color-ink, which swaps with --color-surface in the dark block, so text is light on dark */
+  /* Hallmark · answered F4 · the secondary pill is Refract's clear surface with a hairline, never the signal; the blue fill is the one primary */
+
+  :root {
+    color-scheme: light dark;
+    --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+    --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+    --text-figure: 6rem;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-short: 220ms;
+    --container: 1440px; --gutter: 64px; --gap-columns: 32px; --control-h: 40px;
+    --radius-card: 22px; --radius-inner: 12px; --radius-pill: 999px; --rule-hair: 1px;
+    --font-display: "Funnel Display", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Funnel Sans", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;
+    --font-code: ui-monospace, "SF Mono", Menlo, "D2Coding", monospace;
+    --tracking-display: -0.032em; --display-weight: 400;
+
+    /* light: your paper, Refract's pool-blue ink, your blue */
+    --color-paper: rgb(244 245 248); --color-paper-2: rgb(234 236 241); --color-surface: oklch(99.7% 0.004 95);
+    --color-ink: oklch(23% 0.035 245); --color-ink-2: oklch(36% 0.035 245); --color-muted: oklch(50% 0.025 240); --color-muted-2: oklch(64% 0.02 240);
+    --color-rule: oklch(89.5% 0.008 230); --color-rule-2: oklch(93.5% 0.006 230);
+    --color-accent: rgb(0 100 255); --color-accent-hi: rgb(0 86 220); --color-accent-ink: oklch(99% 0.003 95); --color-accent-text: rgb(0 92 235);
+    --color-accent-soft: oklch(94.5% 0.03 255); --color-focus: rgb(0 100 255);
+    --color-error: oklch(52% 0.19 27);
+    --shadow-card: none;  /* light: no glow and no edge (by request) */
+    --shadow-cast: none;
+    --shadow-thumb: 0 2px 6px -1px oklch(40% 0.08 240 / 0.35);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] {
+      color-scheme: dark;
+      /* dark: your ground, the pool at night */
+      --color-paper: rgb(23 23 28); --color-paper-2: rgb(31 31 38); --color-surface: rgb(35 35 43);
+      --color-ink: oklch(95% 0.008 240); --color-ink-2: oklch(85% 0.012 240); --color-muted: oklch(71% 0.015 240); --color-muted-2: oklch(57% 0.014 240);
+      --color-rule: rgb(56 56 66); --color-rule-2: rgb(43 43 51);
+      --color-accent-text: rgb(110 166 255); --color-accent-soft: oklch(30% 0.07 260); --color-focus: rgb(110 166 255);
+      --color-error: oklch(72% 0.15 27);
+      --shadow-card: 18px 28px 48px -26px oklch(6% 0.03 250 / 0.75), 2px 3px 6px -2px oklch(6% 0.02 250 / 0.5);
+      --shadow-cast: 28px 40px 70px -30px oklch(5% 0.04 245 / 0.85), 2px 3px 8px -2px oklch(6% 0.02 250 / 0.55);
+      --shadow-thumb: 0 2px 6px -1px oklch(5% 0.02 250 / 0.7);
+  }
+
+  /* base */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--color-muted-2) var(--color-paper); }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+  ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.08; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; }
+  .mono, .tnum { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* the shell */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg);
+         max-width: var(--container); margin-inline: auto; padding: var(--space-lg) var(--gutter); }
+  h1 { font-size: var(--text-xl); }
+  .theme-toggle { display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); padding: 0; border-radius: var(--radius-inner); cursor: pointer;
+                  border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink-2);
+                  transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .theme-toggle:hover { border-color: var(--color-muted-2); color: var(--color-ink); }
+  .theme-toggle:active { transform: scale(0.95); }
+  .theme-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .theme-toggle .icon-sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+  .offline { max-width: calc(var(--container) - 2 * var(--gutter)); margin: 0 auto var(--space-lg); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-inner);
+             background: var(--color-surface); box-shadow: var(--shadow-card); color: var(--color-ink-2); }
+  .offline b { color: var(--color-error); font-weight: 500; margin-right: var(--space-xs); }
+
+  .desk { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-2xl);
+          max-width: var(--container); margin-inline: auto; padding: var(--space-xs) var(--gutter) var(--space-2xl); }
+  .pool { grid-column: 1 / span 5; align-self: start; }
+  .readout { grid-column: 6 / span 7; padding-top: var(--space-lg); min-width: 0; }
+  .pc { grid-column: 1 / -1; }
+
+  .foot-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs) var(--space-lg);
+              max-width: var(--container); margin-inline: auto; padding: var(--space-lg) var(--gutter) var(--space-xl); color: var(--color-muted); font-size: var(--text-sm); }
+  .foot-bar a { color: var(--color-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--color-muted-2);
+                transition: color var(--dur-micro) var(--ease-out), text-decoration-color var(--dur-micro) var(--ease-out); }
+  .foot-bar a:hover { color: var(--color-ink); text-decoration-color: currentColor; }
+  .foot-bar a:active { color: var(--color-accent-text); }
+
+  /* the conditions panel */
+  .panel { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-cast); padding: var(--space-xl) var(--space-lg) var(--space-lg); }
+  h2 { font-size: var(--text-2xl); }
+  .panel h2 { font-size: var(--text-xl); margin-bottom: var(--space-lg); }
+  h3 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); margin-bottom: var(--space-xs); }
+  .note { color: var(--color-muted); font-size: var(--text-sm); line-height: 1.5; }
+
+  .field + .field { margin-top: var(--space-xl); }
+  .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+  .field-head label { color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; }
+  .field-head output { font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: -0.01em; text-align: right; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: var(--space-sm) 0 0; background: none; cursor: pointer; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-pill); background: var(--color-rule); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: var(--radius-pill); background: var(--color-rule); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: calc(-1 * var(--space-xs)); border-radius: 50%;
+    border: 3px solid var(--color-surface); background: var(--color-accent); box-shadow: var(--shadow-thumb); transition: transform var(--dur-micro) var(--ease-out); }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--color-surface); background: var(--color-accent); box-shadow: var(--shadow-thumb); }
+  input[type=range]:hover:not(:disabled)::-webkit-slider-thumb { transform: scale(1.12); }
+  input[type=range]:active:not(:disabled)::-webkit-slider-thumb { background: var(--color-accent-hi); }
+  input[type=range]:disabled { cursor: not-allowed; opacity: 0.55; }
+  input[type=range]:disabled::-webkit-slider-thumb { background: var(--color-muted-2); }
+  input[type=range]:disabled::-moz-range-thumb { background: var(--color-muted-2); }
+
+  .ticks { position: relative; min-height: 1.5em; margin-top: var(--space-2xs); font-size: var(--text-xs); line-height: 1.5; color: var(--color-muted); }
+  .ticks button { position: absolute; transform: translateX(-50%); padding: 0; border: 0; background: none; font: inherit; color: inherit;
+                  white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+  .ticks button::before { content: ""; position: absolute; inset: -14px -6px; }  /* 44px hit target */
+  .ticks button:first-child { transform: none; left: 0 !important; }
+  .ticks button:last-child { transform: none; left: auto !important; right: 0; }
+  .ticks button:hover:not(:disabled) { color: var(--color-ink); }
+  .ticks button.on { color: var(--color-ink); font-weight: 500; }
+  .ticks button:disabled { cursor: not-allowed; }
+
+  .margin-note { margin-top: var(--space-xl); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+  .sample-state { margin-top: var(--space-sm); }
+
+  button.btn { height: var(--control-h); padding: 0 var(--space-lg); border-radius: var(--radius-pill); font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm); line-height: 1; white-space: nowrap; cursor: pointer;
+               border: var(--rule-hair) solid var(--color-rule); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-thumb);
+               transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  button.btn:hover:not(:disabled) { border-color: var(--color-muted-2); }
+  button.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+  button.btn.primary:hover:not(:disabled) { background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
+  button.btn:active:not(:disabled) { transform: translateY(1px); }
+  button.btn:disabled, button.btn.primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; background: var(--color-paper-2); border-color: var(--color-rule); color: var(--color-muted); }
+
+  /* the readout, on plain paper */
+  #panel-title { font-size: var(--text-3xl); }
+  .intro { margin-top: var(--space-sm); max-width: 58ch; color: var(--color-ink-2); }
+  .scale { margin-top: var(--space-xl); }
+  .flow { list-style: none; margin: var(--space-xl) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg); }
+  .flow li b { display: block; font-weight: 500; font-size: var(--text-sm); }
+  .flow li p { margin-top: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); line-height: 1.45; }
+
+  .status { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 500; }
+  .live { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); flex: none; }
+  .current { margin-top: var(--space-sm); font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.12; letter-spacing: var(--tracking-display); overflow-wrap: anywhere; text-wrap: balance; }
+  .counter { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); margin-top: var(--space-xl); color: var(--color-muted); }
+  .counter > span:first-child { flex-basis: 100%; }
+  .counter .big { font-family: var(--font-display); font-weight: 300; font-size: var(--text-figure); line-height: 1; letter-spacing: -0.04em; color: var(--color-ink); font-variant-numeric: tabular-nums; margin-right: var(--space-xs); }
+  .track { position: relative; height: 4px; border-radius: var(--radius-pill); background: var(--color-rule); overflow: hidden; margin: var(--space-xl) 0 var(--space-sm); }
+  .track > div { position: absolute; inset: 0; border-radius: inherit; background: var(--color-accent); transform-origin: left center;
+                 transform: scaleX(var(--done, 0)); transition: transform var(--dur-short) var(--ease-out); }
+  .track.sweep > div { right: auto; width: 24%; transform: none; transition: none; animation: sweep 1.4s linear infinite; }
+  @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(420%); } }
+  .run-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding-top: var(--space-md); }
+
+  .pick { font-size: var(--text-3xl); overflow-wrap: anywhere; }
+  .because { margin-top: var(--space-xs); color: var(--color-ink-2); max-width: 58ch; }
+  .figure { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xl); }
+  .figure .value { font-family: var(--font-display); font-weight: 300; font-size: var(--text-figure); line-height: 1; letter-spacing: -0.04em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  .figure .value .u { font-size: 0.4em; letter-spacing: 0; color: var(--color-muted); margin: 0 var(--space-sm) 0 var(--space-2xs); }
+  .figure .unit { color: var(--color-muted); font-size: var(--text-sm); }
+  .specs { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); margin: var(--space-lg) 0 0; padding: 0; }
+  .specs div { display: flex; flex-direction: column; gap: var(--space-3xs); }
+  .specs dt { color: var(--color-muted); font-size: var(--text-xs); font-weight: 500; }
+  .specs dd { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); }
+  .use { margin-top: var(--space-xl); }
+  pre { margin: 0; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-inner); background: var(--color-paper-2);
+        overflow-x: auto; font-family: var(--font-code); font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-2); }
+
+  /* tables: horizontal hairlines, the chosen rows washed in the signal */
+  .table-wrap { overflow-x: auto; margin-top: var(--space-xl); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  th, td { text-align: left; padding: var(--space-sm); white-space: nowrap; }
+  th { color: var(--color-muted); font-weight: 500; font-size: var(--text-xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
+  td { border-bottom: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted); }
+  th:first-child, td:first-child { padding-left: var(--space-lg); }
+  td:first-child { color: var(--color-ink); position: relative; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scale tr.on td, tbody tr.is-best td { background: var(--color-accent-soft); color: var(--color-ink-2); }
+  .scale tr.on td:first-child, tbody tr.is-best td:first-child { border-radius: var(--radius-inner) 0 0 var(--radius-inner); }
+  .scale tr.on td:last-child, tbody tr.is-best td:last-child { border-radius: 0 var(--radius-inner) var(--radius-inner) 0; }
+  .scale tr.on td:first-child::before, tbody tr.is-best td:first-child::before { content: ""; position: absolute; left: var(--space-xs); top: 50%; width: 6px; height: 6px; border-radius: 50%; transform: translateY(-50%); background: var(--color-accent); }
+  .scale tr.on td:last-child { color: var(--color-accent-text); font-weight: 500; }
+  td .why { color: var(--color-muted); white-space: normal; }
+  td .tag { color: var(--color-accent-text); font-weight: 500; }
+  .foot { margin-top: var(--space-lg); display: grid; gap: var(--space-2xs); }
+
+  details.log { margin-top: var(--space-xl); }
+  details.log summary { cursor: pointer; color: var(--color-muted); font-size: var(--text-sm); min-height: 24px; }
+  details.log summary:hover { color: var(--color-ink); }
+  details.log pre { margin-top: var(--space-xs); max-height: 240px; overflow-y: auto; }
+  .error { margin-top: var(--space-md); color: var(--color-error); }
+
+  /* this PC */
+  .pc-panel { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: var(--space-xl); }
+  .pc-panel h2 { font-size: var(--text-xl); margin-bottom: var(--space-lg); }
+  dl.facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--space-lg); margin: 0; }
+  dl.facts dt { grid-row: 1; color: var(--color-muted); font-size: var(--text-xs); font-weight: 500; }
+  dl.facts dd { grid-row: 2; margin: var(--space-2xs) 0 0; font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.3; overflow-wrap: anywhere; }
+  .health { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+  .health summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-xs); color: var(--color-ink-2); min-height: 32px; }
+  .health summary::-webkit-details-marker { display: none; }
+  .health summary::after { content: "자세히"; color: var(--color-muted); font-size: var(--text-sm); margin-left: auto; }
+  .health summary:hover::after { color: var(--color-ink); }
+  .health details[open] summary::after { content: "접기"; }
+  .sign { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--color-muted-2); }
+  .sign.warn { background: var(--color-accent); } .sign.fail { background: var(--color-error); }
+  ul.checks { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+  ul.checks li { display: grid; grid-template-columns: 8px 140px minmax(0, 1fr); gap: var(--space-sm); align-items: baseline; padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule-2); font-size: var(--text-sm); }
+  ul.checks .name { color: var(--color-ink-2); }
+  ul.checks .detail { color: var(--color-muted); font-size: var(--text-xs); word-break: break-all; }
+  ul.checks li.warn .detail, ul.checks li.fail .detail { color: var(--color-ink); }
+  .recheck { margin-top: var(--space-md); }
+
+  @media (max-width: 60rem) {
+    :root { --gutter: 16px; --text-figure: 4.5rem; }
+    .desk { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-xl); }
+    .pool, .readout, .pc { grid-column: 1 / -1; }
+    .readout { padding-top: 0; }
+    .desk:has(#idle[hidden]) .readout { order: -1; }  /* while measuring or showing a result, the readout comes first */
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pc-panel { padding: var(--space-lg) var(--space-md); }
+    dl.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-md); }
+    dl.facts dt, dl.facts dd { grid-row: auto; }
+    ul.checks { grid-template-columns: minmax(0, 1fr); }
+    ul.checks li { grid-template-columns: 8px 112px minmax(0, 1fr); }
+    th:first-child, td:first-child { padding-left: var(--space-md); }
+  }
+  @media (pointer: coarse) {
+    input[type=range]::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: calc(-1 * var(--space-sm)); }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; }
+    input[type=range] { height: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* keep every state change, drop the movement */
+    .track.sweep > div { animation: none; width: 100%; opacity: 0.35; }
+    .track > div, button.btn, .ticks button, .theme-toggle, input[type=range]::-webkit-slider-thumb { transition: none; }
+    .theme-toggle:active { transform: none; }
+    button.btn:active:not(:disabled) { transform: none; }
+    input[type=range]:hover:not(:disabled)::-webkit-slider-thumb { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>WhisperLite 설정 추천</h1>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7"/></svg>
+      <span class="sr-only">다크 모드</span>
+    </button>
+</header>
+<div class="offline" id="offline" role="alert" hidden><b>서버와 연결이 끊겼습니다</b> 터미널에서 <span class="mono">whisperlite gui</span>를 다시 실행한 뒤 이 페이지를 새로 고치세요</div>
+<p class="sr-only" id="announce" role="status" aria-live="polite"></p>
+
+<main class="desk">
+  <div class="pool">
+    <section class="panel" aria-labelledby="cond-title">
+      <h2 id="cond-title">조건</h2>
+      <div class="field" id="accuracy"></div>
+      <div class="field" id="speed"></div>
+      <p class="note margin-note">짧은 측정은 실제보다 약 10% 빠르게 나오므로, 속도 조건은 10% 여유를 두고 판단합니다.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="start">측정 시작</button>
+        <button type="button" class="btn" id="prepare" hidden>샘플 음성 받기</button>
+      </div>
+      <p class="note sample-state" id="sample-state"></p>
+    </section>
+  </div>
+
+  <section class="readout" id="panel" aria-labelledby="panel-title">
+    <div id="idle">
+      <h2 id="panel-title">이 PC에서 가장 빠른 설정 찾기</h2>
+      <p class="intro">정확도는 팀이 같은 계열 CPU에서 457문장으로 잰 값 중 가장 나쁜 값을 쓰고, 속도와 메모리만 이 PC에서 음성 50개로 다시 잽니다. 정확도 단계에 따라 아래 크기의 모델이 후보가 됩니다.</p>
+      <div class="scale table-wrap" id="scale"></div>
+      <ol class="flow">
+        <li><b>환경 확인</b><p>실행기 설치와 버전을 봅니다</p></li>
+        <li><b>시험 측정</b><p>음성 3개로 설치 문제를 먼저 찾습니다</p></li>
+        <li><b>짧은 측정</b><p>후보마다 음성 50개, 약 8분 분량</p></li>
+        <li><b>추천</b><p>조건을 지키는 가장 빠른 설정</p></li>
+      </ol>
+    </div>
+
+    <div id="running" hidden>
+      <div class="status"><span class="live" aria-hidden="true"></span><span id="run-stage"></span></div>
+      <p class="current" id="run-current"></p>
+      <div class="counter tnum" id="run-counter"></div>
+      <div class="track" id="track" role="progressbar" aria-label="측정 진행" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <div class="run-foot"><span class="note tnum" id="run-eta"></span><button type="button" class="btn" id="cancel">취소</button></div>
+    </div>
+
+    <div id="result" hidden></div>
+
+    <p class="error" id="error" hidden></p>
+    <details class="log" id="log-box" hidden><summary>측정 기록</summary><pre id="log"></pre></details>
+  </section>
+
+  <section class="pc" aria-labelledby="pc-title">
+    <div class="pc-panel">
+      <h2 id="pc-title">이 PC</h2>
+      <dl class="facts" id="facts"></dl>
+      <div class="health" id="health">
+        <span class="note" id="health-wait">환경을 확인하는 중</span>
+        <details id="health-details" hidden>
+          <summary><span class="sign" id="health-sign" aria-hidden="true"></span><span id="health-summary"></span></summary>
+          <ul class="checks" id="checks"></ul>
+          <button type="button" class="btn recheck" id="recheck">다시 확인</button>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot-bar">
+  <span>WhisperLite</span>
+  <a href="https://github.com/curydev/whisperlite-bench" target="_blank" rel="noopener noreferrer">GitHub</a>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+let choicesDrawn = false;
+let wasRunning = false;
+let lastAnnounce = "";
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// Replace markup only when it changed: rebuilding on every poll would drop
+// keyboard focus, open menus and any text the user is selecting to copy.
+function setHTML(el, html) {
+  if (el.dataset.html === html) return false;
+  el.dataset.html = html;
+  el.innerHTML = html;
+  return true;
+}
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+function announce(text) {
+  if (text && text !== lastAnnounce) { lastAnnounce = text; $("announce").textContent = text; }
+}
+
+// slider order: left = looser, right = stricter
+const ORDER = { accuracy: ["fast", "balanced", "accurate"], speed: ["none", "realtime", "2x", "4x"] };
+const DEFAULT = { accuracy: "balanced", speed: "none" };
+const NAME = { accuracy: "정확도", speed: "속도" };
+const TICK = { fast: "base급", balanced: "small급", accurate: "medium급", none: "제한 없음", realtime: "실시간", "2x": "2배 빠르게", "4x": "4배 빠르게" };
+const REFERENCE = { "bench_macbookair-m3.csv": "MacBook Air M3 측정값", "bench_amd-5700x3d-desktop.csv": "Ryzen 7 5700X3D 측정값" };
+let choiceLabels = {};
+
+function picked(group) { return ORDER[group][Number($(`${group}-range`).value)]; }
+
+function showPicked(group) {
+  const key = picked(group);
+  $(`${group}-value`).textContent = choiceLabels[group][key].label;
+  $(`${group}-range`).setAttribute("aria-valuetext", choiceLabels[group][key].label);  // read the step's name, not 0/1/2
+  $(group).querySelectorAll(".ticks button").forEach((t, i) => t.classList.toggle("on", ORDER[group][i] === key));
+  if (group === "accuracy" && state) renderScale(state.system || {});
+}
+
+function drawChoices(choices) {
+  choiceLabels = choices;
+  for (const group of ["accuracy", "speed"]) {
+    const keys = ORDER[group];
+    $(group).innerHTML =
+      `<div class="field-head"><label for="${group}-range">${NAME[group]}</label><output id="${group}-value" for="${group}-range"></output></div>` +
+      `<input type="range" id="${group}-range" min="0" max="${keys.length - 1}" step="1" value="${keys.indexOf(DEFAULT[group])}">` +
+      `<div class="ticks">${keys.map((k, i) => `<button type="button" tabindex="-1" data-i="${i}" style="left: calc(8px + (100% - 16px) * ${i / (keys.length - 1)})">${TICK[k]}</button>`).join("")}</div>`;
+    const range = $(`${group}-range`);
+    range.oninput = () => showPicked(group);
+    $(group).querySelectorAll(".ticks button").forEach((t) => (t.onclick = () => {
+      range.value = t.dataset.i;
+      showPicked(group);
+    }));
+  }
+  choicesDrawn = true;
+  showPicked("accuracy");
+  showPicked("speed");
+}
+
+function gb(v) { return v == null ? "" : `${Number(v).toFixed(1)}GB`; }
+function pct(v) { return `${(v * 100).toFixed(1)}%`; }
+function mb(v) { return `${Math.round(v).toLocaleString()}MB`; }
+
+function duration(sec) {
+  if (sec == null) return "";
+  sec = Math.round(sec);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m ? `${m}분 ${String(s).padStart(2, "0")}초` : `${s}초`;
+}
+
+// RTF as time: how long one minute of speech takes on this PC
+function perMinute(rtf) {
+  const sec = rtf * 60;
+  return sec < 60 ? `${sec.toFixed(1)}초` : duration(sec);
+}
+
+// the figure's units at half size: "1분 05초" -> numbers in ink, units muted
+function figureHTML(text) { return esc(text).replace(/[^\d.\s]+/g, (u) => `<span class="u">${u}</span>`); }
+
+function snippet(key) {
+  const [runner, model, precision] = key.split("/");
+  const threads = state.system.threads || 4;
+  if (runner === "faster") {
+    return `from faster_whisper import WhisperModel\n\nmodel = WhisperModel("${model}", device="cpu", compute_type="${precision === "int8" ? "int8" : "float32"}", cpu_threads=${threads})\nsegments, info = model.transcribe("audio.wav", language="ko", beam_size=5)\nprint(" ".join(s.text for s in segments))`;
+  }
+  const file = precision === "f16" ? `ggml-${model}.bin` : `ggml-${model}-${precision}.bin`;
+  return `whisper-cli -m ${file} -l ko -t ${threads} -bs 5 -f audio.wav`;
+}
+
+function renderMachine(sys) {
+  if (!sys.cpu) return;
+  const ref = sys.reference_label || REFERENCE[sys.reference] || sys.reference;
+  const facts = [["CPU", sys.cpu], ["코어", `${sys.physical_cores}, 논리 ${sys.logical_cores}`],
+    ["메모리", `${gb(sys.available_ram_gb)} 사용 가능, 전체 ${gb(sys.total_ram_gb)}`], ["OS", sys.os],
+    ["측정 스레드", sys.threads], ["정확도 기준", ref]];
+  setHTML($("facts"), facts.map(([k, v]) => `<dt>${k}</dt><dd${/코어|메모리|스레드/.test(k) ? ' class="tnum"' : ""}>${esc(v)}</dd>`).join(""));
+}
+
+// which model sizes each accuracy step lets in (same limits as app.ACCURACY)
+function renderScale(sys) {
+  const rows = sys.reference_summary || [];
+  if (!rows.length || !choiceLabels.accuracy) return;
+  const maxCer = choiceLabels.accuracy[picked("accuracy")].max_cer;
+  const body = rows.map((r) => {
+    const ok = r.cer_max <= maxCer;
+    const ram = r.ram_min == null ? "" : `${mb(r.ram_min)} – ${mb(r.ram_max)}`;
+    return `<tr class="${ok ? "on" : ""}"><td>${esc(r.model)}</td><td class="num">${pct(r.cer_min)} – ${pct(r.cer_max)}</td>` +
+      `<td class="num">${ram}</td><td>${ok ? "후보" : "제외"}</td></tr>`;
+  }).join("");
+  setHTML($("scale"), `<table><caption class="sr-only">모델 크기별 정확도와 메모리 (팀 측정)</caption>` +
+    `<thead><tr><th>모델</th><th class="num">CER (팀 측정)</th><th class="num">메모리 (팀 측정)</th><th>현재 조건</th></tr></thead><tbody>${body}</tbody></table>`);
+}
+
+// The skeleton stays put; only the list's rows and the summary text change,
+// so keyboard focus on the summary or the button survives every poll.
+function renderHealth(checks, busy) {
+  $("recheck").disabled = busy;
+  if (!checks.length) return;
+  $("health-wait").hidden = true;
+  const details = $("health-details");
+  const fail = checks.filter((c) => c.status === "fail").length;
+  const warn = checks.filter((c) => c.status === "warn").length;
+  if (details.hidden) { details.hidden = false; details.open = fail + warn > 0; }
+  setText($("health-summary"), fail || warn
+    ? [fail && `실패 ${fail}`, warn && `주의 ${warn}`].filter(Boolean).join(", ") + `, 전체 ${checks.length}개 항목`
+    : `${checks.length}개 항목 정상`);
+  $("health-sign").className = `sign ${fail ? "fail" : warn ? "warn" : ""}`;
+  const word = { ok: "정상", warn: "주의", fail: "실패" };
+  setHTML($("checks"), checks.map((c) => `<li class="${c.status}"><span class="sign ${c.status === "ok" ? "" : c.status}" aria-hidden="true"></span>` +
+    `<span class="name">${esc(c.name)} <span class="sr-only">${word[c.status]}</span></span><span class="detail">${esc(c.detail)}</span></li>`).join(""));
+}
+
+const STAGE = { checking: "환경 확인", preparing: "샘플 음성 받는 중", trial: "시험 측정", measuring: "짧은 측정" };
+
+function renderRunning(s) {
+  const p = s.progress;
+  const stage = STAGE[s.phase] || "준비 중";
+  setText($("run-stage"), stage);
+  const track = $("track");
+  if (p && p.stage === "measure") {
+    track.classList.remove("sweep");
+    track.firstElementChild.style.setProperty("--done", String(p.percent / 100));
+    track.setAttribute("aria-valuenow", String(Math.round(p.percent)));
+    setText($("run-current"), p.current);
+    setHTML($("run-counter"), `<span><span class="big">${p.files}</span> / ${p.files_total} 음성</span><span>설정 ${p.step} / ${p.steps}</span><span>${p.percent.toFixed(1)}%</span>`);
+    setText($("run-eta"), p.eta_seconds != null ? `남은 시간 약 ${duration(p.eta_seconds)}` : "남은 시간 계산 중");
+    announce(`${stage}: ${p.current}, 설정 ${p.step} / ${p.steps}`);
+  } else {
+    track.classList.add("sweep");
+    track.removeAttribute("aria-valuenow");
+    const current = p && p.stage === "trial" ? p.current : (s.phase === "preparing" ? "Zeroth-Korean 테스트셋" : "실행기와 버전");
+    setText($("run-current"), current);
+    setHTML($("run-counter"), p && p.stage === "trial" ? `<span>설정 ${p.step} / ${p.steps}</span><span>음성 3개로 설치 확인</span>` : "");
+    setText($("run-eta"), "");
+    announce(`${stage}: ${current}`);
+  }
+}
+
+function renderResult(r) {
+  const rows = r.candidates.map((c) =>
+    `<tr class="${c.best ? "is-best" : ""}"><td>${esc(c.label)}</td>` +
+    `<td class="num">${c.rtf.toFixed(3)}</td><td class="num">${perMinute(c.rtf)}</td><td class="num">${pct(c.cer)}</td>` +
+    `<td class="num">${mb(c.ram_mb)}</td>` +
+    `<td>${c.best ? '<span class="tag">추천</span>' : `<span class="why">${esc(c.note)}</span>`}</td></tr>`).join("");
+  const best = r.candidates.find((c) => c.best);
+  const cond = `${esc(r.accuracy)}, 속도 ${esc(r.speed)}`;
+  let head;
+  if (best) {
+    head = `<h2 class="pick" id="result-title">${esc(r.best_label)}</h2>` +
+      `<p class="because">${cond} 조건을 지키는 설정 중 이 PC에서 가장 빠릅니다</p>` +
+      `<div class="figure"><span class="value mono">${figureHTML(perMinute(best.rtf))}</span><span class="unit">음성 1분을 처리하는 시간</span></div>` +
+      `<dl class="specs mono"><div><dt>RTF</dt><dd>${best.rtf.toFixed(3)}</dd></div><div><dt>CER</dt><dd>${pct(best.cer)}</dd></div><div><dt>메모리</dt><dd>${mb(best.ram_mb)}</dd></div></dl>` +
+      `<div class="use"><h3>바로 쓰기</h3><pre>${esc(snippet(r.best))}</pre></div>`;
+    announce(`측정이 끝났습니다. 추천 설정은 ${r.best_label}`);
+  } else {
+    head = `<h2 class="pick" id="result-title">조건을 지키는 설정이 없습니다</h2>` +
+      `<p class="because">${cond} 조건입니다. 정확도나 속도를 한 단계 낮춰 다시 시작하세요. 이미 잰 설정은 다시 재지 않습니다.</p>`;
+    announce("측정이 끝났습니다. 조건을 지키는 설정이 없습니다");
+  }
+  const notes = [`RTF와 1분당 시간은 이 PC에서 잰 값입니다. CER은 팀이 457문장으로 잰 값 중 가장 나쁜 값이고, 이 PC의 짧은 측정 CER이 그보다 크게 높은 설정은 인식이 무너진 것으로 보고 뺍니다.`];
+  if ((r.too_big || []).length) notes.push(`메모리가 모자라 재지 않은 설정: ${r.too_big.map(esc).join(", ")}. 다른 프로그램을 닫으면 후보에 들어갈 수 있습니다.`);
+  if (r.failed.length) notes.push(`측정 실패: ${r.failed.map((f) => `${esc(f.label)} (${esc(f.error)})`).join(", ")}`);
+  notes.push(`결과 파일 <span class="mono">${esc(r.quick_csv)}</span>`);
+  setHTML($("result"), head +
+    `<div class="table-wrap"><table><caption class="sr-only">측정한 후보</caption><thead><tr><th>설정</th><th class="num">RTF</th><th class="num">1분당</th><th class="num">CER</th><th class="num">메모리</th><th>판정</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<div class="foot">${notes.map((n) => `<p class="note">${n}</p>`).join("")}</div>`);
+}
+
+function render(s) {
+  state = s;
+  $("offline").hidden = true;
+  if (!choicesDrawn && s.choices) drawChoices(s.choices);
+  const sys = s.system || {};
+  renderMachine(sys);
+  renderScale(sys);
+  renderHealth(s.checks || [], s.busy);
+
+  setText($("sample-state"), s.sample_ready ? "샘플 음성 50개 준비됨" : "샘플 음성이 없습니다. 먼저 받아야 합니다(인터넷 필요).");
+  $("prepare").hidden = s.sample_ready;
+  $("start").disabled = s.busy || !s.sample_ready;
+  $("prepare").disabled = s.busy;
+  document.querySelectorAll("input[type=range], .ticks button").forEach((i) => (i.disabled = s.busy));
+
+  const running = s.busy;
+  const showResult = !running && !!s.result;
+  $("running").hidden = !running;
+  $("result").hidden = !showResult;
+  $("panel").setAttribute("aria-labelledby", showResult ? "result-title" : "panel-title");
+  $("idle").hidden = running || showResult;
+  $("cancel").disabled = !running;
+  if (running) renderRunning(s);
+  if (running && !wasRunning) $("log-box").open = true;  // the record fills the panel while it runs
+  wasRunning = running;
+  if (showResult) renderResult(s.result);
+  if (s.phase === "cancelled") announce("측정을 취소했습니다");
+
+  const log = s.log || [];
+  $("log-box").hidden = !log.length || ["idle", "ready"].includes(s.phase) && !s.result;
+  const logEl = $("log");
+  const atEnd = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 4;
+  setText(logEl, log.join("\n"));
+  if (atEnd) logEl.scrollTop = logEl.scrollHeight;  // follow new lines unless the user scrolled up
+  $("error").hidden = !s.error;
+  setText($("error"), s.error || "");
+  if (s.error) announce(`오류: ${s.error}`);
+}
+
+let failures = 0;
+async function poll() {
+  try {
+    render(await api("/api/state"));
+    failures = 0;
+  } catch (e) {
+    failures += 1;
+    if (failures >= 2) {  // one missed poll can be a hiccup; two means the server is gone
+      $("offline").hidden = false;
+      $("start").disabled = true;
+    }
+  }
+  setTimeout(poll, state && state.busy ? 1000 : 2500);
+}
+
+async function act(path, body) {
+  try { render(await api(path, body ?? {})); } catch (e) { $("error").hidden = false; setText($("error"), e.message); announce(`오류: ${e.message}`); }
+}
+
+$("start").onclick = () => act("/api/start", { accuracy: picked("accuracy"), speed: picked("speed") });
+$("prepare").onclick = () => act("/api/prepare");
+$("cancel").onclick = () => act("/api/cancel");
+$("recheck").onclick = () => act("/api/check");
+
+// light/dark: pressed means dark; the choice is kept for the next visit
+function showTheme() { $("theme-toggle").setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark")); }
+$("theme-toggle").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("whisperlite-theme", next);
+  showTheme();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme);
+showTheme();
+poll();
+</script>
+</body>
+</html>

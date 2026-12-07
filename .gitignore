@@ -17,3 +17,12 @@ results/scratch/
 
 .DS_Store
 results/trial/
+
+# per-PC results of `whisperlite gui`, and design-tool scratch
+results/quick_*_gui.csv
+results/quick_*_gui_hyps/
+.hallmark/
+
+# packaged app build (packaging/build-windows.ps1)
+packaging/build/
+packaging/dist/
