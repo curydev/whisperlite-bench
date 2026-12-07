@@ -10,7 +10,7 @@
 | `sample50_<PC>.csv`, `sample50_<PC>_hyps/` | `whisperlite bench --manifest data/pilot/manifest.csv` | 50문장(`--limit 50 --stride 9`) 부분 측정. 전체 측정이 어려운 기기에서 특정 현상만 확인할 때 사용(예: LG gram의 faster-whisper tiny INT8 확인) |
 | `recommend_check_<PC>.csv` | `scripts/verify_recommend.py` | 추천 검증(지표 ⑤): 조건마다 짧은 측정 기반 추천과 전체 측정의 최적 조합 비교 |
 | `rtf_cer.png` | `whisperlite plot` | RTF–CER 산점도 |
-| `figures/` | [Flint Chart](https://microsoft.github.io/flint-chart/) | 루트 README의 결과 그림(속도 배율, RTF–CER, Docker와 직접 실행 비교) |
+| `figures/` | [Flint Chart](https://microsoft.github.io/flint-chart/) | 루트 README의 결과 그림(속도 배율, RTF–CER, Docker와 직접 실행 비교). 속도 배율과 RTF–CER은 `scripts/flint_figures.py`가 만든 spec(`*.json`)으로 다시 그릴 수 있습니다 |
 
 ## CSV 열
 
